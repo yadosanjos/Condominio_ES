@@ -1,6 +1,12 @@
 CREATE DATABASE IF NOT EXISTS Condominio;
 USE Condominio;
 
+CREATE TABLE IF NOT EXISTS Unidade(
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    identificador VARCHAR(20) NOT NULL UNIQUE,
+    fracao_ideal DECIMAL(5, 4) NOT NULL CHECK (fracao_ideal > 0 AND fracao_ideal <= 1)
+);
+
 CREATE TABLE IF NOT EXISTS Usuario(
     id INT AUTO_INCREMENT PRIMARY KEY,
     nome VARCHAR(250) NOT NULL UNIQUE,
@@ -10,12 +16,6 @@ CREATE TABLE IF NOT EXISTS Usuario(
     tipo ENUM('Proprietario', 'Procurador') NOT NULL,
     Unidade_id INT NULL,
     FOREIGN KEY (Unidade_id) REFERENCES Unidade(id)
-);
-
-CREATE TABLE IF NOT EXISTS Unidade(
-    id INT AUTO_INCREMENT PRIMARY KEY,
-    identificador VARCHAR(20) NOT NULL UNIQUE,
-    fracao_ideal DECIMAL(5, 4) NOT NULL CHECK (fracao_ideal > 0 AND fracao_ideal <= 1)
 );
 
 CREATE TABLE IF NOT EXISTS Assembleia(
@@ -50,7 +50,7 @@ CREATE TABLE IF NOT EXISTS Voto(
     opcao ENUM('A_favor', 'Contra', 'Abstencao') NOT NULL,
     peso DECIMAL(5, 4) NOT NULL,
     data_hora DATETIME NOT NULL,
-    UNIQUE KEY uq_voto_fracao (Pautas_id, Unidade_id),
+    UNIQUE KEY uq_voto_fracao (Pauta_id, Unidade_id),
     FOREIGN KEY (Pauta_id) REFERENCES Pauta(id),
     FOREIGN KEY (Unidade_id) REFERENCES Unidade(id),
     FOREIGN KEY (Morador_id) REFERENCES Usuario(id)
