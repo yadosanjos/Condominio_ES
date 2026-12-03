@@ -1,5 +1,6 @@
 from flask import Flask, render_template, request, redirect, url_for, flash
 import Gestao_Condominio.Repositorio_MySQL as repo
+from Gestao_Condominio.Estrategias import PesoPorFracaoIdeal, PesoPorUnidade
 
 app = Flask(__name__)
 app.secret_key = 'chave_secreta_condominio'
@@ -28,8 +29,11 @@ def Checkin_Assembleia(Assembleia_id):
     Morador_id = request.form.get('Morador_id', 1)
 
     if Unidade_id:
-        repo.Registrar_Checkin(Assembleia_id, int(Morador_id), int(Unidade_id))
-        flash('Checkin realizado com sucesso!', 'success')
+        sucesso = repo.Registrar_Checkin(Assembleia_id, int(Morador_id), int(Unidade_id))
+        if sucesso: 
+            flash('Checkin realizado com sucesso!', 'success')
+        else:
+            flash('Atenção: Check-in já realizado anteriormente para esta assembleia!', 'warning')
         
     return redirect(url_for('Detalhe_Assembleia', Assembleia_id = Assembleia_id))
 
@@ -42,12 +46,29 @@ def Votar_Pauta(Pauta_id):
     Morador_id = request.form.get('Morador_id', 1)
 
     if opcao and Unidade_id:
-        Unidade = repo.Listar_Unidades()
-        Unidade = next((u for u in Unidade if u.id == int(Unidade_id)), None)
-        peso = Unidade.fracao_ideal if Unidade else 1.0
+        lista_unidades = repo.Listar_Unidades()
 
-        repo.Registrar_Voto(Pauta_id, int(Unidade_id), int(Morador_id), opcao, peso)
-        flash('Voto registrado com sucesso!', 'success')
+        unidade_encontrada = None
+        for u in lista_unidades:
+            uid = u['id'] if isinstance(u, dict) else u.id 
+            if uid == int(Unidade_id): 
+                unidade_encontrada = u 
+                break
+
+        estrategia_peso = PesoPorFracaoIdeal()
+
+        if unidade_encontrada: 
+            fracao = unidade_encontrada['fracao_ideal'] if isinstance(unidade_encontrada, dict) else unidade_encontrada.fracao_ideal
+            peso = estrategia_peso.calcular(fracao)
+            print(f"-->; [STRATEGY APORTADA] Regra: {estrategia_peso.descricao()} | Peso atribuído ao voto: {peso}")
+        else: 
+            peso = 1.0
+
+        sucesso = repo.Registrar_Voto(Pauta_id, int(Unidade_id), int(Morador_id), opcao, peso)
+        if sucesso:
+            flash('Voto registrado com sucesso!', 'success')
+        else:
+            flash('Atenção: Esta unidade já votou nesta pauta!', 'warning')
         
     return redirect(url_for('Detalhe_Assembleia', Assembleia_id = Assembleia_id))
 

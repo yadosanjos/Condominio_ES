@@ -50,6 +50,18 @@
 <body>
     <a href="/" class="botao" style="background: #7f8c8d;"> Voltar ao Dashboard </a>
 
+    {% with messages = get_flashed_messages(with_categories=true) %} 
+        {% if messages %} 
+            <div style="margin-top: 15px;"> 
+                {% for category, message in messages %} 
+                    <div> 
+                        {{ message }} 
+                    </div> 
+                {% endfor %} 
+            </div>
+        {% endif %} 
+    {% endwith %}
+
     <div class="card" style="margin-top: 15px;">
         <h1> {{ Assembleia.titulo }} </h1>
 
@@ -93,8 +105,8 @@
                         </select>
 
                         <div>
-                            <button type="submit" name="opcao" value="Aprova" class="botao botao-aprova"> Aprovar </button>
-                            <button type="submit" name="opcao" value="Rejeita" class="botao botao-rejeita"> Rejeitar </button>
+                            <button type="submit" name="opcao" value="Aprovado" class="botao botao-aprova"> Aprovar </button>
+                            <button type="submit" name="opcao" value="Rejeitado" class="botao botao-rejeita"> Rejeitar </button>
                             <button type="submit" name="opcao" value="Abstencao" class="botao botao-abstencao"> Abstenção </button>
                         </div>
                     </form>
@@ -104,7 +116,5 @@
                 <p> Por equnato, nenhuma pauta cadastrada para esta assembleia. </p>
         {% endif %}
     </div>
-
-
 </body>
 </html>

@@ -1,3 +1,4 @@
+import mysql.connector
 try: 
     from Gestao_Condominio.Conexao import Conectar 
 except ModuleNotFoundError: 
@@ -157,15 +158,12 @@ def Registrar_Checkin(Assembleia_id: int, Morador_id: int, Unidade_id: int, data
     Conexao = Conectar()
     try:
         Cursor = Conexao.cursor()
-        if data_hora:
-            sql = """INSERT INTO Checkin (Assembleia_id, Morador_id, Unidade_id, data_hora, voto_habilitado) VALUES (%s, %s, %s, %s, %s)"""
-            Cursor.execute(sql, (Assembleia_id, Morador_id, Unidade_id, data_hora, 1 if  voto_habilitado else 0))
-        else:
-            sql = """INSERT INTO Checkin (Assembleia_id, Morador_id, Unidade_id, data_hora, voto_habilitado) VALUES (%s, %s, %s, NOW(), %s)"""
-            Cursor.execute(sql, (Assembleia_id, Morador_id, Unidade_id, 1 if  voto_habilitado else 0))
-            
+        sql = """INSERT INTO Checkin (Assembleia_id, Morador_id, Unidade_id, data_hora, voto_habilitado) VALUES (%s, %s, %s, NOW(), %s)"""
+        Cursor.execute(sql, (Assembleia_id, Morador_id, Unidade_id, 1 if  voto_habilitado else 0))
         Conexao.commit()
-        return Cursor.lastrowid
+        return True
+    except mysql.connector.errors.IntegrityError:
+        return False
     finally:
         Conexao.close()
 
@@ -173,14 +171,12 @@ def Registrar_Voto(Pauta_id: int, Unidade_id: int, Morador_id: int, opcao: str, 
     Conexao = Conectar()
     try:
         Cursor = Conexao.cursor()
-        if data_hora:
-            sql = """INSERT INTO Voto (Pauta_id, Unidade_id, Morador_id, opcao, peso, data_hora) VALUES (%s, %s, %s, %s, %s, %s)"""
-            Cursor.execute(sql, (Pauta_id, Unidade_id, Morador_id, opcao, peso, data_hora))
-        else:
-            sql = """INSERT INTO Voto (Pauta_id, Unidade_id, Morador_id, opcao, peso, data_hora) VALUES (%s, %s, %s, %s, %s, NOW())"""
-            Cursor.execute(sql, (Pauta_id, Unidade_id, Morador_id, opcao, peso))
+        sql = """INSERT INTO Voto (Pauta_id, Unidade_id, Morador_id, opcao, peso, data_hora) VALUES (%s, %s, %s, %s, %s, NOW())"""
+        Cursor.execute(sql, (Pauta_id, Unidade_id, Morador_id, opcao, peso))
         Conexao.commit()
-        return Cursor.lastrowid
+        return True
+    except mysql.connector.errors.IntegrityError:
+        return False
     finally:
         Conexao.close()
 
