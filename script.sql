@@ -36,8 +36,8 @@ CREATE TABLE IF NOT EXISTS Pauta(
     quorum_minimo DECIMAL(5, 2) NOT NULL DEFAULT 0.50,
     duracao_min INT NOT NULL DEFAULT 10,
     status ENUM('Cadastrada', 'Aberta', 'Encerrada') NOT NULL DEFAULT 'cadastrada',
-    aberta_em DATETIME NOT NULL,
-    encerrada_em DATETIME NOT NULL,
+    aberta_em DATETIME NULL DEFAULT NULL,
+    encerrada_em DATETIME NULL DEFAULT NULL,
     motivo_encerramento VARCHAR(250) NOT NULL DEFAULT '',
     FOREIGN KEY (Assembleia_id) REFERENCES Assembleia(id) ON DELETE CASCADE
 );
