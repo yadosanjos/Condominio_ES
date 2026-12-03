@@ -1,5 +1,12 @@
-import mysql.connector
-from Gestao_Condominio.Conexao import Conectar
+try: 
+    from Gestao_Condominio.Conexao import Conectar 
+except ModuleNotFoundError: 
+    from Conexao import Conectar
+    
+try: 
+    from Gestao_Condominio.models import Assembleia, Unidade, Pauta 
+except ModuleNotFoundError: 
+    from models import Assembleia, Unidade, Pauta
 
 def Listar_Unidades():
     Conexao = Conectar()
@@ -75,18 +82,41 @@ def Salvar_Usuario(nome: str, email: str, perfil: str, senha_hash: str = '', Uni
 def Listar_Assembleias():
     Conexao = Conectar()
     try:
-        Cursor = Conexao.cursor(dictionary=True)
-        Cursor.execute("SELECT * FROM Assembleia ORDER BY data_hora DESC")
-        return Cursor.fetchall()
+        Cursor = Conexao.cursor()
+        sql = "SELECT id, titulo, data_hora, link_reuniao FROM Assembleia"
+        Cursor.execute(sql)
+        Linhas = Cursor.fetchall()
+
+        lista_assembleias = []
+        for row in Linhas:
+            a = Assembleia(
+                id=row[0], 
+                titulo=row[1], 
+                data_hora=row[2], 
+                link_reuniao=row[3]
+            )
+            lista_assembleias.append(a)
+        return lista_assembleias
     finally:
         Conexao.close()
 
 def Assembleia_por_id(Assembleia_id: int):
     Conexao = Conectar()
     try:
-        Cursor = Conexao.cursor(dictionary=True)
-        Cursor.execute("SELECT * FROM Assembleia WHERE id = %s", (Assembleia_id,))
-        return Cursor.fetchone()
+        Cursor = Conexao.cursor()
+        sql = "SELECT id, titulo, data_hora, link_reuniao, antecedencia_checkin_min, duracao_prevista_min FROM Assembleia WHERE id = %s"
+        Cursor.execute(sql, (Assembleia_id,))
+        row = Cursor.fetchone()
+        if row:
+            return Assembleia(
+                        id=row[0], 
+                        titulo=row[1], 
+                        data_hora=row[2], 
+                        link_reuniao=row[3],
+                        antecedencia_checkin_min=row[4],
+                        duracao_prevista_min=row[5]
+                    )
+        return None
     finally:
         Conexao.close()
 
@@ -123,23 +153,32 @@ def Salvar_Pauta(Assembleia_id: int, titulo: str, descricao: str, quorum_minimo:
         Conexao.close()
 
 
-def Registrar_Checkin(Assembleia_id: str, Morador_id: int, Unidade_id: int, data_hora: str, voto_habilitado: bool) -> int:
+def Registrar_Checkin(Assembleia_id: int, Morador_id: int, Unidade_id: int, data_hora: str = None, voto_habilitado: bool = True) -> int:
     Conexao = Conectar()
     try:
         Cursor = Conexao.cursor()
-        sql = """INSERT INTO Pauta (Assembleia_id, Morador_id, Unidade_id, data_hora, voto_habilitado) VALUES (%s, %s, %s, %s, %s)"""
-        Cursor.execute(sql, (Assembleia_id, Morador_id, Unidade_id, data_hora, 1 if  voto_habilitado else 0))
+        if data_hora:
+            sql = """INSERT INTO Checkin (Assembleia_id, Morador_id, Unidade_id, data_hora, voto_habilitado) VALUES (%s, %s, %s, %s, %s)"""
+            Cursor.execute(sql, (Assembleia_id, Morador_id, Unidade_id, data_hora, 1 if  voto_habilitado else 0))
+        else:
+            sql = """INSERT INTO Checkin (Assembleia_id, Morador_id, Unidade_id, data_hora, voto_habilitado) VALUES (%s, %s, %s, NOW(), %s)"""
+            Cursor.execute(sql, (Assembleia_id, Morador_id, Unidade_id, 1 if  voto_habilitado else 0))
+            
         Conexao.commit()
         return Cursor.lastrowid
     finally:
         Conexao.close()
 
-def Registrar_Voto(Pauta_id: str, Unidade_id: int, Morador_id: int, opcao: str, peso: float, data_hora: str) -> int:
+def Registrar_Voto(Pauta_id: int, Unidade_id: int, Morador_id: int, opcao: str, peso: float = 1.0, data_hora: str = None) -> int:
     Conexao = Conectar()
     try:
         Cursor = Conexao.cursor()
-        sql = """INSERT INTO Pauta (Pauta_id, Unidade_id, Morador_id, opcao, peso, data_hora) VALUES (%s, %s, %s, %s, %s, %s)"""
-        Cursor.execute(sql, (Pauta_id, Unidade_id, Morador_id, opcao, peso, data_hora))
+        if data_hora:
+            sql = """INSERT INTO Voto (Pauta_id, Unidade_id, Morador_id, opcao, peso, data_hora) VALUES (%s, %s, %s, %s, %s, %s)"""
+            Cursor.execute(sql, (Pauta_id, Unidade_id, Morador_id, opcao, peso, data_hora))
+        else:
+            sql = """INSERT INTO Voto (Pauta_id, Unidade_id, Morador_id, opcao, peso, data_hora) VALUES (%s, %s, %s, %s, %s, NOW())"""
+            Cursor.execute(sql, (Pauta_id, Unidade_id, Morador_id, opcao, peso))
         Conexao.commit()
         return Cursor.lastrowid
     finally:

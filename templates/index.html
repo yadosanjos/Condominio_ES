@@ -31,9 +31,12 @@
         <h2> Assembleias Virtuais </h2>
         {% if Assembleia %}
             <ul>
-                {% for a in Assembleia %}
-                    <li><strong> {{ a.titulo }} </strong> - Data: {{ a.data_hora}} </li>
-                {% endfor %}
+            {% for a in Assembleia %} 
+                <li> 
+                    <a href="/Assembleia/{{ a.id }}"><strong> {{ a.titulo }} </strong></a> 
+                    - Data: {{ a.data_hora }} 
+                </li>
+            {% endfor %} 
             </ul>
         {% else %}
             <p> Nenhuma assembleia cadastrada. </p>
@@ -44,7 +47,7 @@
         <h2> Unidades Autônomas </h2>
         {% if Unidade %}
             <ul>
-                {% for a in Unidade %}
+                {% for u in Unidade %}
                     <li> {{ u.identificador }} (Fração Ideal: {{ u.fracao_ideal }}) </li>
                 {% endfor %}
             </ul>

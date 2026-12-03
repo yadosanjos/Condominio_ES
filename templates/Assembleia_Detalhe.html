@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title> Detalhes da Assembleia </title>
+    <style>
+        body{ 
+            font-family: Arial, sans-serif; 
+            margin: 30px; 
+            background-color: #f4f6f9; 
+        } 
+        h1, h2, h3{ 
+            color: #2c3e50; 
+        } 
+        .card{ 
+            background: white; 
+            padding: 20px; 
+            border-radius: 8px; 
+            margin-bottom: 20px; 
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1); 
+        } 
+        .botao{ 
+            display: inline-block; 
+            padding: 8px 16px; 
+            background: #3498db; 
+            color: white; 
+            border: none; 
+            border-radius: 4px; 
+            cursor: pointer; 
+            text-decoration: none; 
+        } 
+        .botao-aprova{ 
+            background: #2ecc71; 
+        } 
+        .botao-rejeita{ 
+            background: #e74c3c; 
+        } 
+        .botao-abstencao{ 
+            background: #95a5a6; 
+        } 
+        select{ 
+            padding: 8px; 
+            border-radius: 4px; 
+            border: 1px solid #ccc; 
+            margin-right: 10px; 
+        }
+    </style>
+</head>
+<body>
+    <a href="/" class="botao" style="background: #7f8c8d;"> Voltar ao Dashboard </a>
+
+    <div class="card" style="margin-top: 15px;">
+        <h1> {{ Assembleia.titulo }} </h1>
+
+        <p><strong> Data e Hora: </strong> {{ Assembleia.data_hora }} </p>
+        <p><strong> Link: </strong> <a href="{{ Assembleia.link_reuniao }}" target="_blank"> {{ Assembleia.link_reuniao }} </a></p>
+    </div>
+
+    <div class="card" style="border-left: 5px solid #3498db;">
+        <h2> Realizar Check-in de Presença </h2>
+        <form action="/Assembleia/{{ Assembleia.id }}/Checkin" method="POST">
+            <label for="Unidade_id"><strong> Selecione sua Unidade: </strong></label>
+            <select name="Unidade_id" id="Unidade_id" required>
+                <option value=""> Escolha o Apto </option>
+                {% for u in Unidade %}
+                    <option value="{{ u.id }}"> {{ u.identificador }} (Fração: {{ u.fracao_ideal }})</option>
+                {% endfor %}
+            </select>
+            <button type="submit" class="botao"> Confirmar Presença </button>
+        </form>
+    </div>
+
+    <div class="card">
+        <h2> Pautas da Assembleia </h2>
+        {% if Pauta %}
+            {% for p in Pauta %}
+                <div style="border: 1px solid #ddd; padding: 15px; border-radius: 6px; margin-bottom: 15px;">
+                    <h3> {{ p.titulo }} </h3> 
+                    <p> {{ p.descricao }} </p> 
+                    <p><small> Quórum Mínimo: {{ p.quorum_minimo * 100 }} % </small></p>  
+                    
+                    <h4> Votar nesta Pauta: </h4>
+                    <form action="/Pauta/{{ p.id }}/Votar" method="POST">
+                        <input type="hidden" name="Assembleia_id" value="{{ Assembleia.id }}">
+
+                        <label for="Unidade_Voto_{{ p.id }}"> Sua Unidade: </label>
+                        <select name="Unidade_id" id="Unidade_Voto_{{ p.id }}" required>
+                            <option value=""> Escolha o Apto </option>
+                            {% for u in Unidade %}
+                                <option value="{{ u.id }}"> {{ u.identificador }} </option>
+                            {% endfor %}
+                        </select>
+
+                        <div>
+                            <button type="submit" name="opcao" value="Aprova" class="botao botao-aprova"> Aprovar </button>
+                            <button type="submit" name="opcao" value="Rejeita" class="botao botao-rejeita"> Rejeitar </button>
+                            <button type="submit" name="opcao" value="Abstencao" class="botao botao-abstencao"> Abstenção </button>
+                        </div>
+                    </form>
+                </div>
+            {% endfor %}
+        {% else %}
+                <p> Por equnato, nenhuma pauta cadastrada para esta assembleia. </p>
+        {% endif %}
+    </div>
+
+
+</body>
+</html>
