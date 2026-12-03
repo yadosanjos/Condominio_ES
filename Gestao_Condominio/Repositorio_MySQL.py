@@ -1,5 +1,5 @@
 import mysql.connector
-from Conexao import Conectar
+from Gestao_Condominio.Conexao import Conectar
 
 def Listar_Unidades():
     Conexao = Conectar()
