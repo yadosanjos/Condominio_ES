@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title> Gestão de Condomínio </title>
+
+    <style>
+        body{
+            font-family: Arial, Helvetica, sans-serif;
+            margin: 30px;
+            background-color: #f4f6f9;
+        }
+        h1{
+            color: #2c3e50;
+        }
+        .card{
+            background: white;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 15px;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+        }
+    </style>
+</head>
+<body>
+    <h1> Gestão de Condomínio </h1>
+    <p> Bem-vindo(a) ao Sistema de Gestão e Assembleias Virtuais!</p>
+
+    <div class="card">
+        <h2> Assembleias Virtuais </h2>
+        {% if Assembleia %}
+            <ul>
+                {% for a in Assembleia %}
+                    <li><strong> {{ a.titulo }} </strong> - Data: {{ a.data_hora}} </li>
+                {% endfor %}
+            </ul>
+        {% else %}
+            <p> Nenhuma assembleia cadastrada. </p>
+        {% endif %}
+    </div>
+
+    <div class="card">
+        <h2> Unidades Autônomas </h2>
+        {% if Unidade %}
+            <ul>
+                {% for a in Unidade %}
+                    <li> {{ u.identificador }} (Fração Ideal: {{ u.fracao_ideal }}) </li>
+                {% endfor %}
+            </ul>
+        {% else %}
+            <p> Nenhuma unidade encontrada. </p>
+        {% endif %}
+    </div>
+</body>
+</html>
