@@ -3,56 +3,83 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title> Gestão de Condomínio </title>
+    <title> Dashvoard - Gestão de Condomínio </title>
 
     <style>
         body{
-            font-family: Arial, Helvetica, sans-serif;
-            margin: 30px;
-            background-color: #f4f6f9;
-        }
-        h1{
-            color: #2c3e50;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; 
+            margin: 30px; 
+            background: #f4f6f9; 
+            color: #333;
         }
         .card{
-            background: white;
-            padding: 15px;
-            border-radius: 8px;
-            margin-bottom: 15px;
-            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+            background: white; 
+            padding: 20px; 
+            border-radius: 8px; 
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1); 
+            margin-bottom: 20px;
+        }
+        .bord{
+            display: inline-block; 
+            padding: 10px 15px; 
+            background: #3498db; 
+            color: white; 
+            text-decoration: none; 
+            border-radius: 5px; 
+            font-weight: bold;
+        }
+        .bord:houver{
+            background: #2980b9;
+        }
+        .barra-container{
+            background: #e0e0e0; 
+            border-radius: 4px; 
+            height: 14px; 
+            overflow: hidden; 
+            margin-top: 2px;
         }
     </style>
 </head>
 <body>
-    <h1> Gestão de Condomínio </h1>
-    <p> Bem-vindo(a) ao Sistema de Gestão e Assembleias Virtuais!</p>
+    <h1> Dashboard- Gestão de Condomínio </h1>
 
     <div class="card">
-        <h2> Assembleias Virtuais </h2>
+        <h2> Assembleias Registradas </h2>
         {% if Assembleia %}
-            <ul>
             {% for a in Assembleia %} 
-                <li> 
-                    <a href="/Assembleia/{{ a.id }}"><strong> {{ a.titulo }} </strong></a> 
-                    - Data: {{ a.data_hora }} 
-                </li>
-            {% endfor %} 
-            </ul>
-        {% else %}
-            <p> Nenhuma assembleia cadastrada. </p>
-        {% endif %}
-    </div>
+                <div style="border-left: 4px solid #3498db; padding-left: 15px; margin-bottom: 25px;">
+                    <h3> {{ a.titulo }} </h3>
+                    <p><strong> Data/Hora <strong> {{ a.data_hora }} </p>
+                    <a href="/Assembleia/{{ a.id }}"> Acessar Assembleia e Votação </a>
 
-    <div class="card">
-        <h2> Unidades Autônomas </h2>
-        {% if Unidade %}
-            <ul>
-                {% for u in Unidade %}
-                    <li> {{ u.identificador }} (Fração Ideal: {{ u.fracao_ideal }}) </li>
-                {% endfor %}
-            </ul>
+                    {% if Apuracao_Dashboard and a.id in Apuracao_Dashboard and Apuracao_Dashboard[a.id] %}
+                        <div style="margin-top: 15px; background: #fafafa; padding: 12px; border-radius: 6px;">
+                            <h4 style="margin-top: 0;"> Resultado Geral das Pautas: </h4>
+                            {% for item in Apuracao_Dashboard[a.id] %}
+                                <div style="margin-bottom: 12px;">
+                                    <strong> Pauta: {{ item.titulo }} </strong>
+
+                                    <div style="font-size: 12px; margin-top: 4px;">
+                                        Aprovado: {{ item.aprova_pct }}% ({{ item.aprova_votos }} votos)
+                                        <div class="barra-container">
+                                            <div style="--w: {{ item.aprova_pct }}%; background: #27ae60; width: var(--w); height: 100%;"></div>
+                                        </div>
+                                    </div>
+
+                                    <div style="font-size: 12px; margin-top: 4px;">
+                                        Rejeitado: {{ item.rejeita_pct }}% ({{ item.rejeita_votos }} votos)
+                                        <div class="barra-container">
+                                            <div style="--w: {{ item.rejeita_pct }}%; background: #e74c3c; width: var(--w); height: 100%;"></div>
+                                        </div>
+                                    </div>
+                                </div>
+                            {% endfor %}
+                        </div>
+                    {% endif %}
+                </div>
+            {% endfor %}
         {% else %}
-            <p> Nenhuma unidade encontrada. </p>
+               <p> Nenhuma assembleia cadastrada no momento. </p> 
         {% endif %}
     </div>
 </body>

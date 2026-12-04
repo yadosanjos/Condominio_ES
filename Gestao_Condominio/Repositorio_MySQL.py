@@ -180,6 +180,57 @@ def Registrar_Voto(Pauta_id: int, Unidade_id: int, Morador_id: int, opcao: str, 
     finally:
         Conexao.close()
 
+def Apurar_Votos_Pauta(Pauta_id: int):
+    Conexao = Conectar()
+    try:
+        Cursor = Conexao.cursor(dictionary=True)
+        sql = """SELECT opcao, COUNT(*) as total_votos, SUM(peso) as peso_total FROM voto WHERE Pauta_id = %s GROUP BY opcao"""
+        Cursor.execute(sql, (Pauta_id,))
+        resultados = Cursor.fetchall()
+
+        totais = {
+            'aprova': {'votos': 0, 'peso': 0.0, 'pct': 0.0},
+            'rejeita': {'votos': 0, 'peso': 0.0, 'pct': 0.0},
+            'abstencao': {'votos': 0, 'peso': 0.0, 'pct': 0.0}
+        }
+
+        soma_peso_geral = 0.0
+        for r in resultados:
+            op_str = str(r['opcao']).strip().lower()
+
+            chave = None
+            if 'aprov' in op_str: 
+                chave = 'aprova'
+            elif 'rejeit' in op_str: 
+                chave = 'rejeita'  
+            elif 'absten' in op_str: 
+                chave = 'abstencao'
+
+            if chave and chave in totais: 
+                totais[chave]['votos'] += r['total_votos'] 
+                totais[chave]['peso'] += float(r['peso_total'] or 0.0) 
+                soma_peso_geral += float(r['peso_total'] or 0.0) 
+
+        for c in totais:
+            if soma_peso_geral > 0:
+                totais[c]['pct'] = round((totais[c]['peso'] / soma_peso_geral) * 100, 1)
+        res_dict = { 
+            'aprova_votos': totais['aprova']['votos'],
+            'aprova_peso': round(totais['aprova']['peso'], 4), 
+            'aprova_pct': totais['aprova']['pct'], 
+            'rejeita_votos': totais['rejeita']['votos'], 
+            'rejeita_peso': round(totais['rejeita']['peso'], 4), 
+            'rejeita_pct': totais['rejeita']['pct'], 
+            'abstencao_votos': totais['abstencao']['votos'], 
+            'abstencao_peso': round(totais['abstencao']['peso'], 4), 
+            'abstencao_pct': totais['abstencao']['pct']
+        }
+
+        return res_dict, round(soma_peso_geral, 4)
+    finally:
+        Conexao.close()
+
+
 
 if __name__ == '__main__':
     print("Testando repositório completo do MySQL")

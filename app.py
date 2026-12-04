@@ -9,7 +9,24 @@ app.secret_key = 'chave_secreta_condominio'
 def index():
     Assembleia = repo.Listar_Assembleias()
     Unidade = repo.Listar_Unidades()
-    return render_template('index.html', Assembleia = Assembleia, Unidade = Unidade)
+
+    Apuracao_Dashboard = {}
+    if Assembleia:
+        for a in Assembleia:
+           aid = a['id'] if isinstance(a, dict) else a.id
+           pautas = repo.Pautas_por_Assembleia(aid) 
+           Apuracao_Dashboard[aid] = []
+           if pautas:
+               for p in pautas:
+                   pid = p['id'] if isinstance(p, dict) else p.id
+                   titulo_pauta = p['titulo'] if isinstance(p, dict) else p.titulo
+                   totais, total_peso = repo.Apurar_Votos_Pauta(pid)
+
+                   dados_pauta = { 'pauta_id': pid, 'titulo': titulo_pauta, 'total_peso': total_peso }
+                   dados_pauta.update(totais)
+                   Apuracao_Dashboard[aid].append(dados_pauta)
+
+    return render_template('index.html', Assembleia = Assembleia, Unidade = Unidade, Apuracao_Dashboard = Apuracao_Dashboard)
 
 
 @app.route('/Assembleia/<int:Assembleia_id>')
@@ -20,7 +37,16 @@ def Detalhe_Assembleia(Assembleia_id):
 
     Pauta = repo.Pautas_por_Assembleia(Assembleia_id)
     Unidade = repo.Listar_Unidades()
-    return render_template('Assembleia_Detalhe.html', Assembleia = Assembleia, Pauta = Pauta, Unidade = Unidade)
+
+    Apuracao = {}
+    if Pauta:
+        for p in Pauta:
+               pid = p['id'] if isinstance(p, dict) else p.id
+               totais, _ = repo.Apurar_Votos_Pauta(pid) 
+               Apuracao[pid] = totais
+
+
+    return render_template('Assembleia_Detalhe.html', Assembleia = Assembleia, Pauta = Pauta, Unidade = Unidade, Apuracao = Apuracao)
 
 
 @app.route('/Assembleia/<int:Assembleia_id>/Checkin', methods=['POST'])
