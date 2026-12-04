@@ -4,62 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title> Painel do Síndico - Gestão de Condomínio </title>
-    <style>
-        body{ 
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; 
-            margin: 30px; 
-            background: #f4f6f9; 
-            color: #333; 
-        }
-        .card{ 
-            background: white; 
-            padding: 25px; 
-            border-radius: 8px; 
-            box-shadow: 0 2px 5px rgba(0,0,0,0.1); 
-            margin-bottom: 25px; 
-        }
-        .grid{ 
-            display: grid; 
-            grid-template-columns: 1fr 1fr; 
-            gap: 20px; 
-        }
-        label{ 
-            display: block; 
-            font-weight: bold; 
-            margin-top: 10px; 
-            margin-bottom: 5px; 
-        }
-        input[type="text"], input[type="datetime-local"], 
-        select, textarea{ 
-            width: 100%; 
-            padding: 10px; 
-            border: 1px solid #ccc; 
-            border-radius: 5px; 
-            box-sizing: border-box; 
-        }
-        .btn{ 
-            display: inline-block; 
-            padding: 12px 20px; 
-            background: #27ae60; 
-            color: white; 
-            border: none; 
-            border-radius: 5px; 
-            font-weight: bold; 
-            cursor: pointer; 
-            margin-top: 15px; 
-        }
-        .btn:hover{ 
-            background: #219150; 
-        }
-        .btn-voltar{ 
-            background: #7f8c8d; 
-            text-decoration: none; 
-            padding: 10px 15px; 
-            color: white; 
-            border-radius: 5px; 
-            font-weight: bold; 
-        }
-    </style>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
 </head>
 <body>
     <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">

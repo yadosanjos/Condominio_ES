@@ -4,41 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title> Dashvoard - Gestão de Condomínio </title>
-
-    <style>
-        body{
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; 
-            margin: 30px; 
-            background: #f4f6f9; 
-            color: #333;
-        }
-        .card{
-            background: white; 
-            padding: 20px; 
-            border-radius: 8px; 
-            box-shadow: 0 2px 5px rgba(0,0,0,0.1); 
-            margin-bottom: 20px;
-        }
-        .bord{
-            display: inline-block; 
-            padding: 10px 15px; 
-            background: #3498db; 
-            color: white; 
-            text-decoration: none; 
-            border-radius: 5px; 
-            font-weight: bold;
-        }
-        .bord:houver{
-            background: #2980b9;
-        }
-        .barra-container{
-            background: #e0e0e0; 
-            border-radius: 4px; 
-            height: 14px; 
-            overflow: hidden; 
-            margin-top: 2px;
-        }
-    </style>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
 </head>
 <body>
     <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
