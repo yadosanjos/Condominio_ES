@@ -99,6 +99,47 @@ def Votar_Pauta(Pauta_id):
     return redirect(url_for('Detalhe_Assembleia', Assembleia_id = Assembleia_id))
 
 
+@app.route('/Sindico')
+def Area_Sindico():
+    Assembleia = repo.Listar_Assembleias()
+    return render_template('Sindico.html', Assembleia=Assembleia)
+
+
+@app.route('/Assembleia/Criar', methods=['POST'])
+def Criar_Assembleia():
+    titulo = request.form.get('titulo')
+    data_hora = request.form.get('data_hora')
+    link_reuniao = request.form.get('link_reuniao', '')
+    antecedencia = request.form.get('antecedencia_checkin_min', 15)
+    duracao = request.form.get('duracao_prevista_min', 60)
+
+    if titulo and data_hora:
+        try:
+            antecedencia = int(antecedencia)
+        except (ValueError, TypeError):
+            antecedencia = 15
+
+        try:
+            duracao = int(duracao)
+        except (ValueError, TypeError):
+            duracao = 60
+
+        repo.Criar_Assembleia(titulo, data_hora, link_reuniao, antecedencia, duracao)
+        
+    return redirect(url_for('Area_Sindico'))
+
+
+@app.route('/Pauta/Criar', methods=['POST'])
+def Criar_Pauta():
+    Assembleia_id = request.form.get('Assembleia_id')
+    titulo = request.form.get('titulo')
+    descricao = request.form.get('descricao')
+
+    if Assembleia_id and titulo:
+        repo.Criar_Pauta(int(Assembleia_id), titulo, descricao)
+        
+    return redirect(url_for('Area_Sindico'))
+
 
 
 if __name__ == '__main__':

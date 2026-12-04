@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title> Painel do Síndico - Gestão de Condomínio </title>
+    <style>
+        body{ 
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; 
+            margin: 30px; 
+            background: #f4f6f9; 
+            color: #333; 
+        }
+        .card{ 
+            background: white; 
+            padding: 25px; 
+            border-radius: 8px; 
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1); 
+            margin-bottom: 25px; 
+        }
+        .grid{ 
+            display: grid; 
+            grid-template-columns: 1fr 1fr; 
+            gap: 20px; 
+        }
+        label{ 
+            display: block; 
+            font-weight: bold; 
+            margin-top: 10px; 
+            margin-bottom: 5px; 
+        }
+        input[type="text"], input[type="datetime-local"], 
+        select, textarea{ 
+            width: 100%; 
+            padding: 10px; 
+            border: 1px solid #ccc; 
+            border-radius: 5px; 
+            box-sizing: border-box; 
+        }
+        .btn{ 
+            display: inline-block; 
+            padding: 12px 20px; 
+            background: #27ae60; 
+            color: white; 
+            border: none; 
+            border-radius: 5px; 
+            font-weight: bold; 
+            cursor: pointer; 
+            margin-top: 15px; 
+        }
+        .btn:hover{ 
+            background: #219150; 
+        }
+        .btn-voltar{ 
+            background: #7f8c8d; 
+            text-decoration: none; 
+            padding: 10px 15px; 
+            color: white; 
+            border-radius: 5px; 
+            font-weight: bold; 
+        }
+    </style>
+</head>
+<body>
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+        <h1> Painel de Administração do Síndico </h1>
+        <a href="/" class="btn-voltar"> Voltar ao Dashboard </a>
+    </div>
+    
+    <div class="grid">
+        <div class="card">
+            <h2> Cadastrar Nova Assembleia </h2>
+            <form action="/Assembleia/Criar" method="POST">
+                <label for="titulo"> Título da Assembleia: </label>
+                <input type="text" id="titulo" name="titulo" placeholder="Ex: Assembleia Geral Ordinária 2026" required>
+
+                <label for="data_hora"> Data e Horário: </label>
+                <input type="datetime-local" id="data_hora" name="data_hora" required>
+
+                <label for="link_reuniao"> Link da Reunião: </label>
+                <input type="text" id="link_reuniao" name="link_reuniao" placeholder="https://meet.google.com/abc-defg-hij">
+
+                <label for="antecedencia_checkin_min"> Antecedência do Check-in (em minutos): </label>
+                <input type="number" id="antecedencia_checkin_min" name="antecedencia_checkin_min" value="15" min="0" required>
+
+                <label for="duracao_prevista_min"> Duração Prevista (minutos): </label>
+                <input type="number" id="duracao_prevista_min" name="duracao_prevista_min" value="60" min="1" required>
+
+                <button type="submit" class="btn"> Cadastrar Assembleia </button>
+            </form>
+        </div>
+
+        <div class="card">
+            <h2> Cadastrar Nova Pauta </h2>
+            <form action="/Pauta/Criar" method="POST">
+                <label for="assembleia_id"> Selecione a Assembleia: </label>
+                <select id="Assembleia_id" name="Assembleia_id" required>
+                    <option value=""> -- Escolha uma Assembleia -- </option>
+                    {% if Assembleia %}
+                        {% for a in Assembleia %}
+                            <option value="{{ a.id }}"> {{ a.titulo }} ({{ a.data_hora }}) </option>
+                        {% endfor %}
+                    {% endif %}
+                </select>
+
+                <label for="pauta_titulo"> Título da Pauta: </label>
+                <input type="text" id="pauta_titulo" name="titulo" placeholder="Ex: Aprovação da Reforma da Portaria" required>
+                
+                <label for="descricao"> Descrição / Detalhes: </label>
+                <textarea id="descricao" name="descricao" rows="3" placeholder="Descreva os pontos a serem votados..." required></textarea>
+
+                <button type="submit" class="btn"> Adicionar Pauta </button>
+            </form>
+        </div>
+    </div>
+</body>
+</html>

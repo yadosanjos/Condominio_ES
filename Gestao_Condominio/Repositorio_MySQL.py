@@ -231,6 +231,30 @@ def Apurar_Votos_Pauta(Pauta_id: int):
         Conexao.close()
 
 
+def Criar_Assembleia(titulo: str, data_hora: str, link_reuniao: str = "", antecedencia_checkin_min: int = 15, duracao_prevista_min: int = 60):
+    Conexao = Conectar()
+    try:
+        Cursor = Conexao.cursor()
+        sql = "INSERT INTO assembleia (titulo, data_hora, link_reuniao, antecedencia_checkin_min, duracao_prevista_min) VALUES (%s, %s, %s, %s, %s)"
+        Cursor.execute(sql, (titulo, data_hora, link_reuniao or "", antecedencia_checkin_min, duracao_prevista_min))
+        Conexao.commit()
+        return Cursor.lastrowid
+    finally:
+        Conexao.close()
+
+
+def Criar_Pauta(assembleia_id: int, titulo: str, descricao: str):
+    Conexao = Conectar()
+    try:
+        Cursor = Conexao.cursor()
+        sql = "INSERT INTO pauta (Assembleia_id, titulo, descricao) VALUES (%s, %s, %s)"
+        Cursor.execute(sql, (assembleia_id, titulo, descricao))
+        Conexao.commit()
+        return Cursor.lastrowid
+    finally:
+        Conexao.close()
+
+
 
 if __name__ == '__main__':
     print("Testando repositório completo do MySQL")
